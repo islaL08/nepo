@@ -101,6 +101,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 .step h2{font-family:var(--display);font-weight:400;font-size:clamp(58px,17vw,110px);line-height:.9;letter-spacing:-.02em;text-transform:uppercase;color:var(--big);transition:color .35s}
 .field{display:flex;flex-direction:column;gap:12px}
 .lab{color:var(--sm);opacity:.9}
+/* laptops and landscape: scale the form by height so next/go stay on screen */
+@media (min-aspect-ratio:1/1) and (max-height:1000px){
+  #form .col{gap:16px;padding-bottom:24px}
+  .step{gap:14px}
+  .step h2{font-size:clamp(44px,10vh,100px)}
+  #form .preview{width:min(30vh,260px)}
+  #form .youzone .preview{width:min(13vh,140px)}
+}
+/* short phones (iPhone SE and friends): everything still fits on one screen */
+@media (max-height:740px){
+  #form .col{gap:18px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .step{gap:16px}
+  .step h2{font-size:clamp(48px,14vw,80px)}
+  #form .preview{width:min(56vw,26vh,240px)}
+  #form .youzone .preview{width:min(30vw,12vh,120px)}
+  #form .row{gap:8px}
+  #form .chip{padding:10px 15px 11px;font-size:14px}
+}
 .big-input{width:100%;font-family:var(--display);font-size:clamp(26px,7.6vw,42px);line-height:1.2;text-transform:uppercase;color:var(--pink);background:var(--white);border:0;border-radius:18px;padding:16px 20px}
 .big-input:focus{outline:none}
 .big-input::placeholder{color:rgba(246,74,154,.3)}
@@ -497,7 +515,7 @@ function setStep(n){
   document.querySelectorAll('.step').forEach(function(s){ var on=+s.dataset.step===n; s.classList.toggle('on',on); s.classList.remove('in'); if(on) requestAnimationFrame(function(){ requestAnimationFrame(function(){ s.classList.add('in'); }); }); });
   document.querySelectorAll('#form .prog i').forEach(function(d,i){ d.classList.toggle('on',i<n); });
   document.querySelector('#form .wrap').scrollTop=0;
-  if(n===1) later(introPreview,350);
+  if(n===1){ later(introPreview,350); later(fitInput,60); }
   if(n===2) later(youPreview,250);
 }
 /* your star, live, while you type */
@@ -542,7 +560,8 @@ function chips(rowId,key,customId){
   paint(); return paint;
 }
 var paintPro=chips('proRow','pro','proCustom'), paintGen=chips('genRow','gender','genderCustom');
-$('stageName').addEventListener('input',function(){ state.name=this.value; $('err1').textContent=''; clearTimeout(prevTimer); prevTimer=later(function(){ if(prevStarted) drawPreview(); },110); });
+function fitInput(){ var i=$('stageName'); i.style.fontSize=''; var max=parseFloat(getComputedStyle(i).fontSize), n=max; while(n>16&&i.scrollWidth>i.clientWidth+1){ n-=1; i.style.fontSize=n+'px'; } }
+$('stageName').addEventListener('input',function(){ fitInput(); state.name=this.value; $('err1').textContent=''; clearTimeout(prevTimer); prevTimer=later(function(){ if(prevStarted) drawPreview(); },110); });
 $('stageName').addEventListener('keydown',function(e){ if(e.key==='Enter') $('next1').click(); });
 $('next1').addEventListener('click',function(){
   state.name=$('stageName').value.replace(/\s+/g,' ').trim(); saveMe();
@@ -1068,6 +1087,17 @@ var FS=['#version 300 es','precision highp float;',
 '  vec3 c=mix(HAZE,ZEN,pow(smoothstep(0.0,0.9,ev),0.7));',
 '  vec2 cu=vec2(az/6.2832*2.5+uTime*0.005,ev/0.6);',
 '  if(cu.y>0.&&cu.y<1.){vec4 k=texture(uCloud,cu);c=mix(c,k.rgb/max(k.a,1e-3),k.a);}',
+  // two loose V flocks of birds crossing the sky in opposite directions, wings flapping
+'  if(ev>0.05&&ev<0.6)for(int f=0;f<2;f++)for(int i=0;i<5;i++){float fi=float(i),ff=float(f);',
+'    float dir=ff<0.5?1.0:-1.0;float T=fract(uTime*0.06+ff*0.5);',
+'    float side=mod(fi,2.0)<0.5?1.0:-1.0;float rk=floor((fi+1.0)*0.5);',
+'    vec2 bc=vec2(dir*(-0.55+1.1*T)-dir*rk*0.035,0.26+ff*0.1+side*rk*0.02+0.01*sin(uTime*0.8+fi*1.3+ff));',
+'    float bs=0.012-0.0012*rk;vec2 q=vec2(az,ev)-bc;q/=bs;',
+'    if(abs(q.x)<1.3&&abs(q.y)<1.3){float fl=sin(uTime*(6.5+fi*0.4)+fi*1.9+ff*2.0);',
+'      float ax=abs(q.x);float ty=(0.15+0.55*fl)*ax-0.35*ax*ax*fl;',
+'      float th=0.08+0.22*(1.0-ax);float dw=abs(q.y-ty)-th;',
+'      float a=(1.0-smoothstep(-0.05,0.08,dw))*(1.0-smoothstep(0.92,1.05,ax));',
+'      c=mix(c,vec3(0.56,0.10,0.32),a*0.85);}}',
 '  vec2 su=vec2(0.5+az/1.8,ev/0.22);',
 '  if(su.x>0.&&su.x<1.&&su.y>=0.&&su.y<1.){vec4 s=texture(uSky,su);c=mix(c,mix(s.rgb/max(s.a,1e-3),HAZE,0.15),s.a);}',
 '  return c;',
