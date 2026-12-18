@@ -77,6 +77,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 #paint{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 42%;transition:transform 1s var(--ease)}
 #paint.up{transform:translateY(-15%) scale(.55)}
 #paint.up.idle{animation:drift 7s ease-in-out infinite}
+@media (max-aspect-ratio:3/4){#paint.up{transform:translateY(-17%) scale(.74)}#paint.up.idle{animation-name:driftBig}#intro #logo{top:42%}}
+@keyframes driftBig{0%,100%{transform:translateY(-17%) scale(.74) rotate(-2deg)}50%{transform:translateY(-18.2%) scale(.755) rotate(2.5deg)}}
 @keyframes drift{0%,100%{transform:translateY(-15%) scale(.55) rotate(-2deg)}50%{transform:translateY(-16.2%) scale(.565) rotate(2.5deg)}}
 #logo{position:absolute;left:0;right:0;top:46%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 #logo h1{font-family:var(--display);font-weight:400;color:var(--big);line-height:.9;letter-spacing:-.02em}
@@ -100,6 +102,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 .field{display:flex;flex-direction:column;gap:12px}
 .lab{color:var(--sm);opacity:.9}
 .big-input{width:100%;font-family:var(--display);font-size:clamp(26px,7.6vw,42px);line-height:1.2;text-transform:uppercase;color:var(--pink);background:var(--white);border:0;border-radius:18px;padding:16px 20px}
+.big-input:focus{outline:none}
 .big-input::placeholder{color:rgba(246,74,154,.3)}
 .small-input{width:100%;font:800 16px var(--body);color:var(--pink);background:var(--white);border:0;border-radius:14px;padding:14px 16px}
 .small-input::placeholder{color:rgba(246,74,154,.4)}
@@ -113,6 +116,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 .starzone{flex:1;display:flex;align-items:center;justify-content:center;min-height:150px}
 .preview{width:min(70vw,34vh,300px);aspect-ratio:1;height:auto}
 .preview.pop{animation:starpop .45s var(--ease)}
+.youzone{flex-direction:column;gap:8px;min-height:0}
+.youzone .preview{width:min(40vw,16vh,170px)}
+#youSum{min-height:1.2em;color:var(--sm);text-align:center}
 @keyframes starpop{0%{transform:scale(.93) rotate(-4deg)}100%{transform:none}}
 .chip:active{transform:scale(.95)}
 .btn.pop{animation:pop .4s var(--ease)}
@@ -132,7 +138,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 #walk .view{position:absolute;inset:0}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;right:0;top:0;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
-.hud button{color:rgba(255,255,255,.85);padding:6px 2px}
+.hud button{color:#fff;background:rgba(246,74,154,.88);padding:7px 13px 8px;border-radius:999px}
 #final{position:absolute;inset:0;background:var(--pink);overflow-y:auto;overflow-x:hidden;padding:calc(28px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));visibility:hidden}
 #final.on{visibility:visible}
 #final.on.hit{animation:hit .45s cubic-bezier(.3,.7,.3,1)}
@@ -177,6 +183,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 @keyframes beam{0%,40%{opacity:0}44%{opacity:1}47%{opacity:.2}50%{opacity:1}56%,100%{opacity:0}}
 .kitem{position:absolute;left:0;top:48.5%;width:18%;height:8.3%;border-radius:6px;background:var(--lemon);color:var(--pink);font-family:var(--display);font-size:clamp(8px,2.3vw,11px);text-transform:uppercase;display:flex;align-items:center;justify-content:center;opacity:0}
 #final.pitch .kitem{animation:scan 2.6s .8s cubic-bezier(.45,0,.3,1) both}
+.kbagged{position:absolute;left:77.5%;top:32.6%;width:14%;height:6%;border-radius:5px 5px 0 0;background:var(--lemon);color:var(--pink);font-family:var(--display);font-size:clamp(7px,2vw,9px);text-transform:uppercase;display:flex;align-items:flex-start;justify-content:center;padding-top:3px;opacity:0;transform-origin:50% 100%;clip-path:inset(-20% -20% 0 -20%)}
+#final.pitch .kbagged{animation:bagged .5s 3.15s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bagged{from{opacity:0;transform:translateY(-70%) rotate(-8deg)}40%{opacity:1}to{opacity:1;transform:rotate(-3deg)}}
 @keyframes scan{0%{opacity:0;transform:translate(-40%,0) rotate(-6deg)}8%{opacity:1}40%{transform:translate(190%,0) rotate(0)}56%{transform:translate(190%,0) rotate(0)}78%{opacity:1;transform:translate(410%,-90%) rotate(8deg) scale(.85)}92%,100%{opacity:0;transform:translate(430%,-20%) rotate(4deg) scale(.7)}}
 #final .row{justify-content:center;opacity:0}
 #final.pitch .row{animation:fadeUp .6s 3s var(--ease) both}
@@ -185,7 +194,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 @media (prefers-reduced-motion:reduce){
   .ln > span,.reel,#paint,.step .fade,.split .ch{transition:none !important}
   .split .ch{transform:none !important}
-  #final.on #finName .nl,#final.on #finPro,#final.pitch .row,#final.pitch .kiosk,#final.pitch .kline,#final.pitch .ktotal,#final.pitch .kpay,#final.on.hit,#paint.up.idle,.btn:hover,.chip,.preview.pop{animation:none !important;opacity:1}
+  #final.on #finName .nl,#final.on #finPro,#final.pitch .row,#final.pitch .kiosk,#final.pitch .kbagged,#final.pitch .kline,#final.pitch .ktotal,#final.pitch .kpay,#final.on.hit,#paint.up.idle,.btn:hover,.chip,.preview.pop{animation:none !important;opacity:1}
 }
 </style>
 </head>
@@ -247,6 +256,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
           </div>
           <input class="small-input" id="genderCustom" maxlength="30" autocomplete="off" placeholder="your gender" aria-label="Your gender" hidden>
         </div>
+        <div class="starzone fade youzone"><canvas class="preview" id="preview2" aria-hidden="true"></canvas><p class="small" id="youSum"></p></div>
         <div class="nav"><button class="small link" type="button" data-back>back</button><button class="btn" id="roll" type="button">go</button></div>
       </div>
 
@@ -273,6 +283,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
           </div>
           <div class="kbeam" aria-hidden="true"></div>
           <div class="kitem" aria-hidden="true">rebrand</div>
+          <div class="kbagged" aria-hidden="true">rebrand</div>
         </div>
       </div>
       <div class="row">
@@ -476,6 +487,7 @@ function setStep(n){
   document.querySelectorAll('#form .prog i').forEach(function(d,i){ d.classList.toggle('on',i<n); });
   document.querySelector('#form .wrap').scrollTop=0;
   if(n===1) later(introPreview,350);
+  if(n===2) later(youPreview,250);
 }
 /* your star, live, while you type */
 var prevStarted=false, prevTimer=0, prevStop=function(){};
@@ -493,6 +505,16 @@ function introPreview(){
   if(REDUCE){ drawPreview(); return; }
   prevStop=paintStarAnimated(cv,cv.getContext('2d'),1,S/2,S/2,S*470/1024,77,800,function(){ prevStop=function(){}; drawPreview(); });
 }
+function youSummary(){
+  var pro=state.pro==='custom'?(state.proCustom||''):state.pro, gen=state.gender==='custom'?(state.genderCustom||''):state.gender;
+  $('youSum').textContent=[pro,gen].filter(Boolean).join(' · ');
+}
+function youPreview(){
+  var cv=$('preview2'), d=Math.min(2,devicePixelRatio||1), S=Math.round((cv.clientWidth||180)*d);
+  cv.width=cv.height=S; var c=cv.getContext('2d');
+  drawStarCell(c,0,0,S,(state.name||$('stageName').value||'').replace(/\s+/g,' ').trim(),state.fame,77);
+  youSummary(); cv.classList.remove('pop'); void cv.offsetWidth; cv.classList.add('pop');
+}
 function chips(rowId,key,customId){
   var row=$(rowId), custom=customId?$(customId):null;
   function paint(){
@@ -503,8 +525,9 @@ function chips(rowId,key,customId){
     var c=e.target.closest('.chip'); if(!c) return;
     state[key]=(state[key]===c.dataset.v&&key!=='fame')?'':c.dataset.v;
     paint(); if(custom&&state[key]==='custom') custom.focus();
+    if($('youSum')) youSummary();
   });
-  if(custom) custom.addEventListener('input',function(){ state[customId]=custom.value; });
+  if(custom) custom.addEventListener('input',function(){ state[customId]=custom.value; if($('youSum')) youSummary(); });
   paint(); return paint;
 }
 var paintPro=chips('proRow','pro','proCustom'), paintGen=chips('genRow','gender','genderCustom');
@@ -1168,7 +1191,7 @@ function boom(){
   var r=top.getBoundingClientRect(), fr=f.getBoundingClientRect();
   top.style.transform='translateY('+Math.round(fr.top+fr.height/2-(r.top+r.height/2))+'px)';
   void f.offsetWidth; f.classList.add('on','hit');
-  sBoom();
+  sBoom(); buzz([40,30,70]);
   if(REDUCE){ top.style.transform='none'; el.style.fontSize=(size*.5)+'px'; f.classList.add('pitch'); return; }
   finT.push(later(function(){
     top.style.transition='transform .9s var(--ease)'; el.style.transition='font-size .9s var(--ease)';
@@ -1176,9 +1199,11 @@ function boom(){
   },1500));
   finT.push(later(function(){ f.classList.add('pitch'); },2150));
   $('kName').textContent=state.name||'';
+  if(!REDUCE) finT.push(later(function(){ buzz(25); },2150+800+1150));
   paintKiosk();
 }
 // the self-checkout, painted
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function paintKiosk(){
   var cv=$('kioskCv'), d=Math.min(2,devicePixelRatio||1), w=cv.clientWidth||300, h=cv.clientHeight||435;
   cv.width=Math.round(w*d); cv.height=Math.round(h*d);
