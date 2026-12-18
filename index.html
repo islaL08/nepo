@@ -87,7 +87,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 #paint{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 42%;transition:transform 1s var(--ease)}
 #paint.up{transform:translateY(-15%) scale(.55)}
 #paint.up.idle{animation:drift 7s ease-in-out infinite}
-@media (max-aspect-ratio:3/4){#paint.up{transform:translateY(-17%) scale(.74)}#paint.up.idle{animation-name:driftBig}#intro #logo{top:42%}}
+#paintWrap{position:absolute;inset:0;transform-origin:50% 27%}
+#paintWrap.go{animation:boing .9s cubic-bezier(.3,.8,.3,1)}
+@keyframes boing{0%{transform:none}15%{transform:scale(1.18,.82)}35%{transform:scale(.9,1.12) rotate(120deg)}60%{transform:scale(1.05,.96) rotate(340deg)}80%{transform:scale(.98,1.02) rotate(372deg)}100%{transform:rotate(360deg)}}
+@media (max-aspect-ratio:3/4){#paint.up{transform:translateY(-17%) scale(.74)}#paint.up.idle{animation-name:driftBig}#paintWrap{transform-origin:50% 25%}#intro #logo{top:42%}}
 @keyframes driftBig{0%,100%{transform:translateY(-17%) scale(.74) rotate(-2deg)}50%{transform:translateY(-18.2%) scale(.755) rotate(2.5deg)}}
 @keyframes drift{0%,100%{transform:translateY(-15%) scale(.55) rotate(-2deg)}50%{transform:translateY(-16.2%) scale(.565) rotate(2.5deg)}}
 #logo{position:absolute;left:0;right:0;top:46%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
@@ -185,6 +188,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 #finTop{display:flex;flex-direction:column;align-items:center;gap:1.4vh}
 #finName{font-family:var(--display);font-weight:400;color:var(--lemon);text-align:center;line-height:.9;letter-spacing:-.02em;text-transform:uppercase}
 #finName .nl{display:block;white-space:nowrap}
+#final.pitch #finName{cursor:pointer}
+#finName.reslam .nl{animation:reslam .5s cubic-bezier(.2,1.2,.35,1) both !important}
+@keyframes reslam{from{transform:scale(1.6)}to{transform:none}}
 #final.on #finName .nl{animation:slam .55s cubic-bezier(.12,.9,.2,1) both}
 #final.on #finName .nl:nth-child(2){animation-delay:.06s}
 @keyframes slam{from{transform:scale(1.8);opacity:0}25%{opacity:1}to{transform:none;opacity:1}}
@@ -234,7 +240,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 .kreceipt .rl{white-space:nowrap;gap:6px;display:flex;justify-content:space-between;border-top:2px dashed rgba(142,26,82,.35);padding-top:6px}
 .kreceipt .rn{opacity:.7;font-size:.9em}
 .kreceipt .rs{color:var(--pink);font-weight:700;font-size:1.15em;border-top:2px dashed rgba(142,26,82,.35);padding-top:6px}
-.kreceipt.print{animation:print 1.4s steps(14,end) both}
+.kreceipt.print{animation:print 1.4s steps(14,end) both;cursor:pointer}
+.kreceipt.torn{animation:tear 1.3s cubic-bezier(.4,0,.7,1) both;clip-path:none}
+@keyframes tear{0%{transform:none}12%{transform:translate(4%,-3%) rotate(-4deg)}100%{transform:translate(30%,120vh) rotate(28deg)}}
 @keyframes print{to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
 @keyframes scan{0%{opacity:0;transform:translate(-40%,0) rotate(-6deg)}8%{opacity:1}40%{transform:translate(190%,0) rotate(0)}56%{transform:translate(190%,0) rotate(0)}78%{opacity:1;transform:translate(410%,-90%) rotate(8deg) scale(.85)}92%,100%{opacity:0;transform:translate(430%,-20%) rotate(4deg) scale(.7)}}
 #final .row{justify-content:center;opacity:0;gap:10px}
@@ -256,7 +264,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
   <section id="intro" class="screen on" aria-label="Intro">
     <div class="kin" id="kA" aria-label="Los Angeles"><span class="ln split" aria-hidden="true"><span data-split>los</span></span><span class="ln split" aria-hidden="true"><span data-split>angeles</span></span></div>
     <div class="kin" id="kB" aria-label="Your era"><span class="ln split" aria-hidden="true"><span data-split>your</span></span><span class="ln" aria-hidden="true"><span class="slot"><span class="reel" id="reel"><b>name</b><b>look</b><b>story</b><b>era</b></span></span></span></div>
-    <canvas id="paint" aria-hidden="true"></canvas>
+    <div id="paintWrap"><canvas id="paint" aria-hidden="true"></canvas></div>
     <div id="logo">
       <h1 class="ln split" aria-label="Nepo"><span data-split aria-hidden="true">nepo</span></h1>
       <p class="small tag ln"><span>rebrand yourself</span></p>
@@ -530,6 +538,12 @@ function endIntro(){
 }
 addEventListener('resize',function(){ if(state.screen==='intro'){ fitIntro(); if(introDone){ var P=paintCanvasSize(); P.c.setTransform(P.d,0,0,P.d,0,0); paintStar(P.c,P.W/2,P.H*.42,Math.min(P.W,P.H)*.36,7); } } });
 $('skipIntro').addEventListener('click',endIntro);
+$('intro').addEventListener('click',function(e){
+  if(!introDone||e.target.closest('button')) return;
+  var p=$('paint'), r=p.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height*.42, R=Math.min(r.width,r.height)*.36;
+  if(Math.hypot(e.clientX-cx,e.clientY-cy)>R) return;
+  audioInit(); var w=$('paintWrap'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); sBoing(); buzz(15);
+});
 /* add to home screen hint */
 (function(){
   var b=$('a2hs'), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone, framed=false;
@@ -711,6 +725,10 @@ function windStart(){
 }
 function windSet(v){ if(!wind) return; var t=AC.currentTime; wind.g.gain.setTargetAtTime(v*.22,t,.06); wind.f.frequency.setTargetAtTime(260+v*900,t,.06); }
 function windStop(){ if(!wind) return; try{ wind.g.gain.setTargetAtTime(0,AC.currentTime,.05); wind.s.stop(AC.currentTime+.4); }catch(e){} wind=null; }
+function sBeep(){ tone(1760,1760,.13,.22); }
+function sPrint(){ for(var i=0;i<14;i++) noise(.045,'bandpass',1800+(i%2)*500,.07,i*.1); }
+function sRip(){ noise(.35,'highpass',1400,.35); noise(.2,'bandpass',600,.2,.05); }
+function sBoing(){ tone(220,520,.18,.25); tone(520,300,.22,.18,.16); }
 function sBoom(){ tone(120,34,.9,.9); noise(.6,'lowpass',300,.7); noise(.08,'highpass',2500,.15); }
 $('sound').addEventListener('click',function(){
   soundOn=!soundOn; this.setAttribute('aria-pressed',String(soundOn)); this.textContent=soundOn?'sound on':'sound off';
@@ -1330,7 +1348,7 @@ function boom(){
   },1500));
   finT.push(later(function(){ f.classList.add('pitch'); },2150));
   $('kName').textContent=state.name||'';
-  if(!REDUCE) finT.push(later(function(){ buzz(25); },2150+800+1150));
+  if(!REDUCE) finT.push(later(function(){ buzz(25); sBeep(); },2150+800+1150));
   paintKiosk();
 }
 // the self-checkout, painted
@@ -1366,7 +1384,17 @@ function paintKiosk(){
   R(.74,.37,.2,.04,'#C98340',.5); c.restore();
   paintWord(c,'nepo',w*.84,h*.475,w*.13,h*.035,'#F64A9A',62);
 }
-$('buy').addEventListener('click',function(){ var r=$('receipt'); if(!r.classList.contains('print')){ r.classList.add('print'); document.querySelector('.kiosk').classList.add('paid'); buzz([15,40,15,40,15]); } this.textContent='pay'; this.classList.remove('pop'); void this.offsetWidth; this.classList.add('pop'); });
+$('finName').addEventListener('click',function(){
+  var f=$('final'), n=this; if(!f.classList.contains('pitch')) return;
+  n.classList.remove('reslam'); f.classList.remove('hit'); void n.offsetWidth; n.classList.add('reslam'); f.classList.add('hit');
+  sBoom(); buzz([30,20,50]);
+});
+$('receipt').addEventListener('click',function(){
+  var r=this; if(!r.classList.contains('print')||r.classList.contains('torn')) return;
+  r.classList.add('torn'); sRip(); buzz(20);
+  later(function(){ r.classList.remove('print','torn'); document.querySelector('.kiosk').classList.remove('paid'); },1350);
+});
+$('buy').addEventListener('click',function(){ var r=$('receipt'); if(!r.classList.contains('print')){ r.classList.add('print'); sPrint(); document.querySelector('.kiosk').classList.add('paid'); buzz([15,40,15,40,15]); } this.textContent='pay'; this.classList.remove('pop'); void this.offsetWidth; this.classList.add('pop'); });
 function frame(now){
   if(!running) return;
   qCheck(now-lastNow);
