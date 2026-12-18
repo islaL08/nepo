@@ -186,8 +186,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 .kbagged{position:absolute;left:77.5%;top:32.6%;width:14%;height:6%;border-radius:5px 5px 0 0;background:var(--lemon);color:var(--pink);font-family:var(--display);font-size:clamp(7px,2vw,9px);text-transform:uppercase;display:flex;align-items:flex-start;justify-content:center;padding-top:3px;opacity:0;transform-origin:50% 100%;clip-path:inset(-20% -20% 0 -20%)}
 #final.pitch .kbagged{animation:bagged .5s 3.15s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes bagged{from{opacity:0;transform:translateY(-70%) rotate(-8deg)}40%{opacity:1}to{opacity:1;transform:rotate(-3deg)}}
+.kreceipt{position:absolute;left:19%;top:50%;width:46%;z-index:3;background:#fff;color:#8E1A52;font-family:"Fredoka",sans-serif;font-weight:600;text-transform:uppercase;font-size:clamp(9px,2.6vw,11px);padding:10% 7% 14%;display:flex;flex-direction:column;gap:6px;text-align:center;clip-path:polygon(0 0,100% 0,100% 0,0 0);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x}
+.kreceipt b{font-family:var(--display);font-weight:400;font-size:1.7em;color:var(--pink);text-transform:lowercase;line-height:1}
+.kreceipt .rl{white-space:nowrap;gap:6px;display:flex;justify-content:space-between;border-top:2px dashed rgba(142,26,82,.35);padding-top:6px}
+.kreceipt .rn{opacity:.7;font-size:.9em}
+.kreceipt .rs{color:var(--pink);font-weight:700;font-size:1.15em;border-top:2px dashed rgba(142,26,82,.35);padding-top:6px}
+.kreceipt.print{animation:print 1.4s steps(14,end) both}
+@keyframes print{to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
 @keyframes scan{0%{opacity:0;transform:translate(-40%,0) rotate(-6deg)}8%{opacity:1}40%{transform:translate(190%,0) rotate(0)}56%{transform:translate(190%,0) rotate(0)}78%{opacity:1;transform:translate(410%,-90%) rotate(8deg) scale(.85)}92%,100%{opacity:0;transform:translate(430%,-20%) rotate(4deg) scale(.7)}}
-#final .row{justify-content:center;opacity:0}
+#final .row{justify-content:center;opacity:0;gap:10px}
+#final .row .btn{padding:14px 20px 15px}
 #final.pitch .row{animation:fadeUp .6s 3s var(--ease) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
@@ -284,10 +293,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
           <div class="kbeam" aria-hidden="true"></div>
           <div class="kitem" aria-hidden="true">rebrand</div>
           <div class="kbagged" aria-hidden="true">rebrand</div>
+          <div class="kreceipt" id="receipt" aria-hidden="true"><b>nepo</b><span class="rl"><span>1 rebrand</span><span>$2.99</span></span><span class="rn" id="rName"></span><span class="rs">coming soon</span></div>
         </div>
       </div>
       <div class="row">
         <button class="btn ghost" id="again" type="button">again</button>
+        <button class="btn ghost" id="share" type="button">share</button>
         <button class="btn ghost" id="rename" type="button">edit</button>
       </div>
     </div></div>
@@ -534,13 +545,40 @@ var paintPro=chips('proRow','pro','proCustom'), paintGen=chips('genRow','gender'
 $('stageName').addEventListener('input',function(){ state.name=this.value; $('err1').textContent=''; clearTimeout(prevTimer); prevTimer=later(function(){ if(prevStarted) drawPreview(); },110); });
 $('stageName').addEventListener('keydown',function(e){ if(e.key==='Enter') $('next1').click(); });
 $('next1').addEventListener('click',function(){
-  state.name=$('stageName').value.replace(/\s+/g,' ').trim();
+  state.name=$('stageName').value.replace(/\s+/g,' ').trim(); saveMe();
   if(!state.name){ $('err1').textContent='name first'; $('stageName').focus(); return; }
   setStep(2);
 });
 document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener('click',function(){ setStep(state.step-1); }); });
-$('roll').addEventListener('click',function(){ audioInit(); wipe(function(){ show('walk'); return startWalk(); },THEME.pink); });
+$('roll').addEventListener('click',function(){ saveMe(); audioInit(); wipe(function(){ show('walk'); return startWalk(); },THEME.pink); });
 $('again').addEventListener('click',function(){ startWalk(); });
+/* remember you for next time (this device only) */
+var ME_KEY='nepo-me';
+function saveMe(){ try{ localStorage.setItem(ME_KEY,JSON.stringify({name:state.name,pro:state.pro,proCustom:state.proCustom,gender:state.gender,genderCustom:state.genderCustom})); }catch(e){} }
+(function(){ try{ var m=JSON.parse(localStorage.getItem(ME_KEY)||'null'); if(!m||!m.name) return;
+  ['name','pro','proCustom','gender','genderCustom'].forEach(function(k){ if(typeof m[k]==='string') state[k]=m[k]; });
+  $('stageName').value=state.name; $('proCustom').value=state.proCustom||''; $('genderCustom').value=state.genderCustom||'';
+  paintPro(); paintGen();
+}catch(e){} })();
+/* share: your star as a picture */
+function starCard(){
+  var W=1080,H=1350,cv=document.createElement('canvas'); cv.width=W; cv.height=H; var c=cv.getContext('2d');
+  c.fillStyle='#F64A9A'; c.fillRect(0,0,W,H);
+  drawStarCell(c,(W-1040)/2,110,1040,state.name||'',state.fame,77);
+  c.fillStyle='#EAEF5D'; c.textAlign='center'; c.textBaseline='alphabetic';
+  c.font='400 92px "Gasoek One","Arial Black",sans-serif'; c.fillText('nepo',W/2,1272);
+  return cv;
+}
+$('share').addEventListener('click',function(){
+  var btn=this, cv=starCard(), fname=((state.name||'my')+'-star').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';
+  cv.toBlob(function(b){
+    if(!b) return;
+    var f; try{ f=new File([b],fname,{type:'image/png'}); }catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; }
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=fname; document.body.appendChild(a); a.click(); a.remove();
+    btn.textContent='saved'; btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); later(function(){ btn.textContent='share'; },1800);
+  },'image/png');
+});
 $('rename').addEventListener('click',function(){ wipe(function(){ stopWalk(); show('form'); setStep(1); },THEME.lemon); });
 
 /* ─────────────── the painted wipe between screens ─────────────── */
@@ -1185,7 +1223,7 @@ function boom(){
   lines.forEach(function(l){ var s=document.createElement('span'); s.className='nl'; s.setAttribute('aria-hidden','true'); s.textContent=l; el.appendChild(s); });
   var pro=state.pro==='custom'?state.proCustom:state.pro;
   $('finPro').textContent=pro||'';
-  $('buy').textContent='pay';
+  $('buy').textContent='pay'; $('receipt').classList.remove('print'); $('rName').textContent=state.name||'';
   f.classList.remove('on','hit','pitch'); f.scrollTop=0;
   top.style.transition='none'; top.style.transform='none';
   var r=top.getBoundingClientRect(), fr=f.getBoundingClientRect();
@@ -1203,7 +1241,7 @@ function boom(){
   paintKiosk();
 }
 // the self-checkout, painted
-function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function buzz(p){ try{ if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive)) navigator.vibrate(p); }catch(e){} }
 function paintKiosk(){
   var cv=$('kioskCv'), d=Math.min(2,devicePixelRatio||1), w=cv.clientWidth||300, h=cv.clientHeight||435;
   cv.width=Math.round(w*d); cv.height=Math.round(h*d);
@@ -1235,7 +1273,7 @@ function paintKiosk(){
   R(.74,.37,.2,.04,'#C98340',.5); c.restore();
   paintWord(c,'nepo',w*.84,h*.475,w*.13,h*.035,'#F64A9A',62);
 }
-$('buy').addEventListener('click',function(){ this.textContent='coming soon'; this.classList.remove('pop'); void this.offsetWidth; this.classList.add('pop'); });
+$('buy').addEventListener('click',function(){ var r=$('receipt'); if(!r.classList.contains('print')){ r.classList.add('print'); buzz([15,40,15,40,15]); } this.textContent='pay'; this.classList.remove('pop'); void this.offsetWidth; this.classList.add('pop'); });
 function frame(now){
   if(!running) return;
   var dt=frozen?0:Math.min(.05,(now-lastNow)/1000); lastNow=now; wt+=dt;
@@ -1289,7 +1327,7 @@ try{
 if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 
 // test hook
-window.__nepo={state:state,startWalk:function(n){ state.name=n||state.name||'Test Name'; show('walk'); startWalk(); },seek:function(s,f){ wt=s; frozen=!!f; },timing:{TG:TG,T_LOOK:T_LOOK,T_TOP:T_TOP,T_PUNCH:T_PUNCH}};
+window.__nepo={state:state,starCard:function(){ return starCard(); },startWalk:function(n){ state.name=n||state.name||'Test Name'; show('walk'); startWalk(); },seek:function(s,f){ wt=s; frozen=!!f; },timing:{TG:TG,T_LOOK:T_LOOK,T_TOP:T_TOP,T_PUNCH:T_PUNCH}};
 })();
 </script>
 </body>
