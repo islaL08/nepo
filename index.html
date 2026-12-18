@@ -145,7 +145,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 .big-input{width:100%;font-family:var(--display);font-size:clamp(26px,7.6vw,42px);line-height:1.2;text-transform:uppercase;color:var(--pink);background:var(--white);border:0;border-radius:18px;padding:16px 20px}
 .big-input:focus{outline:none}
 .big-input::placeholder{color:rgba(246,74,154,.3)}
-.small-input{width:100%;font:800 16px var(--body);color:var(--pink);background:var(--white);border:0;border-radius:14px;padding:14px 16px}
+.small-input{width:100%;font-family:var(--display);font-weight:400;font-size:18px;text-transform:uppercase;letter-spacing:.01em;color:var(--pink);background:var(--white);border:0;border-radius:999px;padding:13px 20px 14px;animation:pop .35s var(--ease)}
+.small-input:focus{outline:none}
+.small-input[hidden]{display:none}
+/* typing your own: give the room to the boxes, not the star */
+.step:has(.small-input:not([hidden])) .youzone{display:none}
 .small-input::placeholder{color:rgba(246,74,154,.4)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .chip{position:relative;overflow:hidden;isolation:isolate;font-family:var(--display);font-size:15px;text-transform:uppercase;padding:12px 18px 13px;border-radius:999px;background:var(--chip);color:var(--sm);transition:background .2s,color .25s,transform .25s var(--ease)}
@@ -253,7 +257,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 @media (prefers-reduced-motion:reduce){
   .ln > span,.reel,#paint,.step .fade,.split .ch{transition:none !important}
   .split .ch{transform:none !important}
-  #final.on #finName .nl,#final.on #finPro,#begin,#final.pitch .klight,#final.pitch .row,#final.pitch .kiosk,#final.pitch .kbagged,#final.pitch .kline,#final.pitch .ktotal,#final.pitch .kpay,#final.on.hit,#paint.up.idle,.btn:hover,.chip,.preview.pop{animation:none !important;opacity:1}
+  #final .klight,#final .kitem,#final .kbeam{animation:none !important;opacity:0 !important}
+  #paintWrap.go,.kreceipt.print{animation-duration:.01s !important}
+  #final.on #finName .nl,#final.on #finPro,#begin,#final.pitch .row,#final.pitch .kiosk,#final.pitch .kbagged,#final.pitch .kline,#final.pitch .ktotal,#final.pitch .kpay,#final.on.hit,#paint.up.idle,.btn:hover,.chip,.preview.pop{animation:none !important;opacity:1}
 }
 </style>
 </head>
@@ -267,7 +273,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
     <div id="paintWrap"><canvas id="paint" aria-hidden="true"></canvas></div>
     <div id="logo">
       <h1 class="ln split" aria-label="Nepo"><span data-split aria-hidden="true">nepo</span></h1>
-      <p class="small tag ln"><span>rebrand yourself</span></p>
+      <p class="small tag ln"><span id="tagline">rebrand yourself</span></p>
       <div class="cta"><button class="btn" id="begin" type="button">start</button></div>
       <button class="small a2hs" id="a2hs" type="button" hidden></button>
     </div>
@@ -607,7 +613,7 @@ function chips(rowId,key,customId){
   row.addEventListener('click',function(e){
     var c=e.target.closest('.chip'); if(!c) return;
     state[key]=(state[key]===c.dataset.v&&key!=='fame')?'':c.dataset.v;
-    paint(); if(custom&&state[key]==='custom') custom.focus();
+    paint(); buzz(8); if(custom&&state[key]==='custom') custom.focus();
     if($('youSum')) youSummary();
   });
   if(custom) custom.addEventListener('input',function(){ state[customId]=custom.value; if($('youSum')) youSummary(); });
@@ -626,6 +632,12 @@ document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener
 $('roll').addEventListener('click',function(){ saveMe(); audioInit(); wipe(function(){ show('walk'); return startWalk(); },THEME.pink); });
 $('again').addEventListener('click',function(){ startWalk(); });
 $('skipWalk').addEventListener('click',function(){ if(running&&!boomed){ running=false; cancelAnimationFrame(raf); boom(); } });
+/* swipe right on the second page to go back */
+(function(){
+  var x0=0,y0=0,ok=false;
+  $('form').addEventListener('touchstart',function(e){ var t=e.touches[0]; x0=t.clientX; y0=t.clientY; ok=state.step===2&&!/INPUT/.test(e.target.tagName); },{passive:true});
+  $('form').addEventListener('touchend',function(e){ if(!ok) return; var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; if(dx>80&&Math.abs(dy)<60) setStep(1); },{passive:true});
+})();
 /* phone keyboard: size the form to the space above it */
 if(window.visualViewport){
   var vvFix=function(){
@@ -641,6 +653,7 @@ function saveMe(){ try{ localStorage.setItem(ME_KEY,JSON.stringify({name:state.n
   ['name','pro','proCustom','gender','genderCustom'].forEach(function(k){ if(typeof m[k]==='string') state[k]=m[k]; });
   $('stageName').value=state.name; $('proCustom').value=state.proCustom||''; $('genderCustom').value=state.genderCustom||'';
   paintPro(); paintGen();
+  $('tagline').textContent='welcome back, '+state.name.split(' ')[0];
 }catch(e){} })();
 /* share: your star as a picture */
 function starCard(){
@@ -1341,7 +1354,7 @@ function boom(){
   top.style.transform='translateY('+Math.round(fr.top+fr.height/2-(r.top+r.height/2))+'px)';
   void f.offsetWidth; f.classList.add('on','hit');
   sBoom(); buzz([40,30,70]);
-  if(REDUCE){ top.style.transform='none'; el.style.fontSize=(size*.5)+'px'; f.classList.add('pitch'); return; }
+  if(REDUCE){ top.style.transform='none'; el.style.fontSize=(size*.5)+'px'; f.classList.add('pitch'); $('kName').textContent=state.name||''; paintKiosk(); return; }
   finT.push(later(function(){
     top.style.transition='transform .9s var(--ease)'; el.style.transition='font-size .9s var(--ease)';
     top.style.transform='none'; el.style.fontSize=Math.max(30,size*.5)+'px';
