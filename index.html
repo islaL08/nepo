@@ -10,6 +10,16 @@
 <meta name="apple-mobile-web-app-title" content="Nepo">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" href="splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <title>Nepo</title>
 <meta name="claude:search" content="Nepo is the opening flow of a rebrand-yourself app with a Los Angeles feel. A ten second kinetic type intro on plain hot pink ends with a star being painted stroke by stroke. You enter your name, pronouns, gender and what you are famous for, then glide down a painted LA boulevard under a blue sky, past shops, palms and traffic, over a Walk of Fame of named stars until the camera tilts down onto yours and your name paints itself on. Plain hot pink, chunky heavy lettering, painterly brush texture.">
@@ -84,6 +94,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 #logo h1{font-family:var(--display);font-weight:400;color:var(--big);line-height:.9;letter-spacing:-.02em}
 #logo .tag{color:var(--sm);font-size:clamp(15px,4vw,20px)}
 #logo .tag span{transition-delay:.15s}
+.a2hs{margin-top:2vh;color:#fff;opacity:0;padding:8px 14px 9px;border-radius:999px;background:rgba(185,32,108,.35);transition:opacity .6s 1.2s}
+#logo.in .a2hs{opacity:.95}
+.a2hs .sh{display:inline-block;width:12px;height:14px;vertical-align:-2px;margin:0 3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M6 0l3 3H7v6H5V3H3zM1 6h2v6h6V6h2v8H1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M6 0l3 3H7v6H5V3H3zM1 6h2v6h6V6h2v8H1z'/%3E%3C/svg%3E") center/contain no-repeat}
+#begin{animation:nudge 1.8s 2.5s ease-in-out infinite}
 #logo .cta{margin-top:5vh;opacity:0;transform:translateY(20px);transition:opacity .6s,transform .8s var(--ease)}
 #logo.in .cta{opacity:1;transform:none;transition-delay:.6s}
 .skip{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;z-index:5;padding:10px 4px;color:var(--sm);opacity:.85}
@@ -101,6 +115,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 .step h2{font-family:var(--display);font-weight:400;font-size:clamp(58px,17vw,110px);line-height:.9;letter-spacing:-.02em;text-transform:uppercase;color:var(--big);transition:color .35s}
 .field{display:flex;flex-direction:column;gap:12px}
 .lab{color:var(--sm);opacity:.9}
+/* keyboard up on a phone: squeeze the name page so your star stays in sight */
+#form.kb .col{gap:10px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+#form.kb .step{gap:10px}
+#form.kb .top{display:none}
+#form.kb .step h2{font-size:clamp(36px,10vw,56px)}
+#form.kb .preview{width:min(44vw,24vh,200px)}
 /* laptops and landscape: scale the form by height so next/go stay on screen */
 @media (min-aspect-ratio:1/1) and (max-height:1000px){
   #form .col{gap:16px;padding-bottom:24px}
@@ -201,6 +221,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 @keyframes beam{0%,40%{opacity:0}44%{opacity:1}47%{opacity:.2}50%{opacity:1}56%,100%{opacity:0}}
 .kitem{position:absolute;left:0;top:48.5%;width:18%;height:8.3%;border-radius:6px;background:var(--lemon);color:var(--pink);font-family:var(--display);font-size:clamp(8px,2.3vw,11px);text-transform:uppercase;display:flex;align-items:center;justify-content:center;opacity:0}
 #final.pitch .kitem{animation:scan 2.6s .8s cubic-bezier(.45,0,.3,1) both}
+.klight{position:absolute;left:79%;top:0;width:15%;height:6.5%;border-radius:8px;background:#fff;opacity:0}
+#final.pitch .klight{animation:klight 1.1s 3.4s steps(1,end) infinite}
+@keyframes klight{0%{opacity:.6}50%{opacity:0}}
+#final .kiosk.paid .klight{animation:none;opacity:0}
 .kbagged{position:absolute;left:77.5%;top:32.6%;width:14%;height:6%;border-radius:5px 5px 0 0;background:var(--lemon);color:var(--pink);font-family:var(--display);font-size:clamp(7px,2vw,9px);text-transform:uppercase;display:flex;align-items:flex-start;justify-content:center;padding-top:3px;opacity:0;transform-origin:50% 100%;clip-path:inset(-20% -20% 0 -20%)}
 #final.pitch .kbagged{animation:bagged .5s 3.15s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes bagged{from{opacity:0;transform:translateY(-70%) rotate(-8deg)}40%{opacity:1}to{opacity:1;transform:rotate(-3deg)}}
@@ -221,7 +245,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
 @media (prefers-reduced-motion:reduce){
   .ln > span,.reel,#paint,.step .fade,.split .ch{transition:none !important}
   .split .ch{transform:none !important}
-  #final.on #finName .nl,#final.on #finPro,#final.pitch .row,#final.pitch .kiosk,#final.pitch .kbagged,#final.pitch .kline,#final.pitch .ktotal,#final.pitch .kpay,#final.on.hit,#paint.up.idle,.btn:hover,.chip,.preview.pop{animation:none !important;opacity:1}
+  #final.on #finName .nl,#final.on #finPro,#begin,#final.pitch .klight,#final.pitch .row,#final.pitch .kiosk,#final.pitch .kbagged,#final.pitch .kline,#final.pitch .ktotal,#final.pitch .kpay,#final.on.hit,#paint.up.idle,.btn:hover,.chip,.preview.pop{animation:none !important;opacity:1}
 }
 </style>
 </head>
@@ -237,6 +261,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
       <h1 class="ln split" aria-label="Nepo"><span data-split aria-hidden="true">nepo</span></h1>
       <p class="small tag ln"><span>rebrand yourself</span></p>
       <div class="cta"><button class="btn" id="begin" type="button">start</button></div>
+      <button class="small a2hs" id="a2hs" type="button" hidden></button>
     </div>
     <button class="small skip" id="skipIntro" type="button">skip</button>
   </section>
@@ -310,6 +335,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sm);outline-off
           </div>
           <div class="kbeam" aria-hidden="true"></div>
           <div class="kitem" aria-hidden="true">rebrand</div>
+          <div class="klight" aria-hidden="true"></div>
           <div class="kbagged" aria-hidden="true">rebrand</div>
           <div class="kreceipt" id="receipt" aria-hidden="true"><b>nepo</b><span class="rl"><span>1 rebrand</span><span>$2.99</span></span><span class="rn" id="rName"></span><span class="rs">coming soon</span></div>
         </div>
@@ -504,6 +530,20 @@ function endIntro(){
 }
 addEventListener('resize',function(){ if(state.screen==='intro'){ fitIntro(); if(introDone){ var P=paintCanvasSize(); P.c.setTransform(P.d,0,0,P.d,0,0); paintStar(P.c,P.W/2,P.H*.42,Math.min(P.W,P.H)*.36,7); } } });
 $('skipIntro').addEventListener('click',endIntro);
+/* add to home screen hint */
+(function(){
+  var b=$('a2hs'), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone, framed=false;
+  try{ framed=window.top!==window; }catch(e){ framed=true; }
+  var dismissed=false; try{ dismissed=localStorage.getItem('nepo-a2hs')==='1'; }catch(e){}
+  if(standalone||framed||dismissed||!/^https:$/.test(location.protocol)) return;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), prompt=null;
+  if(ios){ b.innerHTML='tap <i class="sh"></i> then add to home screen'; b.hidden=false; }
+  addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); prompt=e; b.textContent='add to home screen'; b.hidden=false; });
+  b.addEventListener('click',function(){
+    if(prompt){ prompt.prompt(); prompt.userChoice.then(function(){ b.hidden=true; }); prompt=null; return; }
+    b.hidden=true; try{ localStorage.setItem('nepo-a2hs','1'); }catch(e){}
+  });
+})();
 $('begin').addEventListener('click',function(){ audioInit(); wipe(function(){ show('form'); setStep(1); prepWalk(); later(function(){ try{$('stageName').focus({preventScroll:true});}catch(e){} },900); },THEME.lemon); });
 
 /* ─────────────── form ─────────────── */
@@ -572,6 +612,14 @@ document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener
 $('roll').addEventListener('click',function(){ saveMe(); audioInit(); wipe(function(){ show('walk'); return startWalk(); },THEME.pink); });
 $('again').addEventListener('click',function(){ startWalk(); });
 $('skipWalk').addEventListener('click',function(){ if(running&&!boomed){ running=false; cancelAnimationFrame(raf); boom(); } });
+/* phone keyboard: size the form to the space above it */
+if(window.visualViewport){
+  var vvFix=function(){
+    var f=$('form'), vv=visualViewport, kb=state.screen==='form'&&vv.height<innerHeight*.8;
+    f.classList.toggle('kb',kb); f.style.height=kb?vv.height+'px':''; f.style.top=kb?vv.offsetTop+'px':'';
+  };
+  visualViewport.addEventListener('resize',vvFix); visualViewport.addEventListener('scroll',vvFix);
+}
 /* remember you for next time (this device only) */
 var ME_KEY='nepo-me';
 function saveMe(){ try{ localStorage.setItem(ME_KEY,JSON.stringify({name:state.name,pro:state.pro,proCustom:state.proCustom,gender:state.gender,genderCustom:state.genderCustom})); }catch(e){} }
@@ -1268,7 +1316,7 @@ function boom(){
   lines.forEach(function(l){ var s=document.createElement('span'); s.className='nl'; s.setAttribute('aria-hidden','true'); s.textContent=l; el.appendChild(s); });
   var pro=state.pro==='custom'?state.proCustom:state.pro;
   $('finPro').textContent=pro||'';
-  $('buy').textContent='pay'; $('receipt').classList.remove('print'); $('rName').textContent=state.name||'';
+  $('buy').textContent='pay'; $('receipt').classList.remove('print'); document.querySelector('.kiosk').classList.remove('paid'); $('rName').textContent=state.name||'';
   f.classList.remove('on','hit','pitch'); f.scrollTop=0;
   top.style.transition='none'; top.style.transform='none';
   var r=top.getBoundingClientRect(), fr=f.getBoundingClientRect();
@@ -1318,7 +1366,7 @@ function paintKiosk(){
   R(.74,.37,.2,.04,'#C98340',.5); c.restore();
   paintWord(c,'nepo',w*.84,h*.475,w*.13,h*.035,'#F64A9A',62);
 }
-$('buy').addEventListener('click',function(){ var r=$('receipt'); if(!r.classList.contains('print')){ r.classList.add('print'); buzz([15,40,15,40,15]); } this.textContent='pay'; this.classList.remove('pop'); void this.offsetWidth; this.classList.add('pop'); });
+$('buy').addEventListener('click',function(){ var r=$('receipt'); if(!r.classList.contains('print')){ r.classList.add('print'); document.querySelector('.kiosk').classList.add('paid'); buzz([15,40,15,40,15]); } this.textContent='pay'; this.classList.remove('pop'); void this.offsetWidth; this.classList.add('pop'); });
 function frame(now){
   if(!running) return;
   qCheck(now-lastNow);
